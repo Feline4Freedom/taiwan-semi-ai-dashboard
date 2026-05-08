@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>台灣半導體供應鏈 × 美國 AI 紅利 完整儀表板 ｜ 2026-05-08</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="台灣半導體供應鏈與美國 AI 紅利的個人研究儀表板：23 家上市櫃公司、12 個互動頁籤、客戶關係網路圖、財務散布、AI 受惠熱力圖、地理聚落。非投資建議。">
+<meta name="keywords" content="台灣半導體, AI, CoWoS, TSMC, 台積電, ASIC, 矽光子, 個人研究">
+<meta name="author" content="Roger 個人投資團隊">
+<meta name="robots" content="index, follow">
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="台灣半導體供應鏈 × 美國 AI 紅利 完整儀表板">
+<meta property="og:description" content="23 家公司 ‧ 12 個互動頁籤 ‧ 客戶關係 / 財務 / 地理 / 受惠強度 一次看。為個人投資研究記錄，非投資建議。">
+<meta property="og:locale" content="zh_TW">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+:root {
+  --bg-0: #0a0e17;
+  --bg-1: #131826;
+  --bg-2: #1c2333;
+  --bg-3: #2a3346;
+  --line: #2f3a52;
+  --text-0: #e8ecf4;
+  --text-1: #b8c2d6;
+  --text-2: #7d8aa3;
+  --accent: #ffb84d;
+  --accent-2: #66e0ff;
+  --green: #4dd57a;
+  --red: #ff7373;
+  --gold: #ffd166;
+  --purple: #c39bff;
+  --pink: #ff8edd;
+  --pill-bg: #243049;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg-0);
+  color: var(--text-0);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.wrap {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+/* ===== 封面 ===== */
+.cover-strip {
+  background: linear-gradient(135deg, #1a2238 0%, #0f1422 100%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 28px 32px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.cover-strip::before {
+  content: "";
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(255,184,77,0.10), transparent 70%);
+  border-radius: 50%;
+}
+.cover-strip h1 {
+  font-size: 26px;
+  font-weight: 700;
+  background: linear-gradient(90deg, #ffb84d, #66e0ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  position: relative;
+}
+.cover-strip .subtitle {
+  color: var(--text-1);
+  font-size: 13px;
+  position: relative;
+}
+
+/* ===== Tab Bar ===== */
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 14px 0 16px;
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--text-2);
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--text-0); background: rgba(255,255,255,0.02); }
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.tab-divider {
+  width: 1px;
+  background: var(--line);
+  margin: 6px 4px;
+}
+.tab-group-label {
+  font-size: 10px;
+  color: var(--text-2);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 12px 6px 0;
+  align-self: center;
+}
+
+/* ===== Panel ===== */
+.panel {
+  display: none;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin-bottom: 20px;
+}
+.panel.active { display: block; }
+
+.section-title {
+  font-size: 22px;
+  font-weight: 700;
+  border-left: 4px solid var(--accent);
+  padding-left: 14px;
+  margin-bottom: 6px;
+  color: var(--text-0);
+}
+.section-subtitle {
+  color: var(--text-2);
+  font-size: 13px;
+  margin-bottom: 22px;
+  padding-left: 18px;
+}
+.panel-title {
+  font-size: 16px;
+  color: var(--text-0);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.panel-desc {
+  color: var(--text-2);
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+
+/* ===== KPI ===== */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.kpi {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.kpi .num { font-size: 26px; font-weight: 700; color: var(--accent); }
+.kpi .lbl { font-size: 11px; color: var(--text-2); margin-top: 4px; letter-spacing: 0.5px; }
+.kpi .desc { font-size: 12px; color: var(--text-1); margin-top: 8px; line-height: 1.55; }
+
+/* ===== Callout ===== */
+.callout {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent-2);
+  border-radius: 8px;
+  padding: 16px 22px;
+  margin: 14px 0;
+  font-size: 13.5px;
+  color: var(--text-1);
+}
+.callout-title { font-weight: 700; color: var(--accent-2); margin-bottom: 6px; font-size: 14px; }
+.callout.warn { border-left-color: var(--red); }
+.callout.warn .callout-title, .callout.warn strong { color: var(--red); }
+.callout.success { border-left-color: var(--green); }
+.callout.success .callout-title, .callout.success strong { color: var(--green); }
+.callout strong { color: var(--accent); }
+
+/* ===== Industry Chain ===== */
+.chain-stack {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.chain-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--line);
+  align-items: center;
+}
+.chain-row:last-child { border-bottom: 0; }
+.chain-label { font-weight: 700; color: var(--accent); font-size: 14px; }
+.chain-label .sub { display: block; color: var(--text-2); font-weight: 400; font-size: 11px; margin-top: 2px; }
+.chain-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--pill-bg);
+  border: 1px solid var(--line);
+  color: var(--text-1);
+  border-radius: 999px;
+  font-size: 12px;
+}
+.chip.hot { background: rgba(255,184,77,0.15); border-color: rgba(255,184,77,0.4); color: var(--accent); }
+.chip.cool { background: rgba(102,224,255,0.12); border-color: rgba(102,224,255,0.35); color: var(--accent-2); }
+
+/* ===== Tables ===== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 13px;
+  margin: 14px 0;
+}
+thead { background: var(--bg-3); }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; color: var(--text-1); font-size: 12px; letter-spacing: 0.5px; }
+tbody tr:hover { background: rgba(255,255,255,0.02); }
+.t-right { text-align: right; }
+
+/* ===== Company Cards ===== */
+.company-card {
+  background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg-3) 100%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px 24px;
+  margin-bottom: 16px;
+}
+.company-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.company-name { font-size: 19px; font-weight: 700; color: var(--text-0); }
+.company-name .code { color: var(--accent); font-weight: 600; margin-left: 6px; font-size: 16px; }
+.company-tagline { color: var(--text-2); font-size: 12px; margin-top: 4px; }
+.company-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.metric-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 14px 0;
+}
+.metric {
+  background: rgba(255,255,255,0.03);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.metric .m-label { font-size: 11px; color: var(--text-2); }
+.metric .m-value { font-size: 16px; font-weight: 700; color: var(--text-0); margin-top: 2px; }
+.metric .m-value.green { color: var(--green); }
+.metric .m-value.gold { color: var(--gold); }
+.metric .m-value.red { color: var(--red); }
+.metric .m-note { font-size: 10px; color: var(--text-2); margin-top: 2px; }
+
+.company-body p { color: var(--text-1); font-size: 13.5px; margin-bottom: 8px; }
+.company-body strong { color: var(--text-0); }
+.company-body .label-line {
+  display: inline-block;
+  background: rgba(255,184,77,0.08);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.cat-header {
+  color: var(--accent);
+  margin: 24px 0 14px;
+  font-size: 17px;
+  font-weight: 700;
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+}
+
+/* ===== Risk grid ===== */
+.risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.risk-card {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+.risk-card.danger { border-left: 4px solid var(--red); }
+.risk-card.caution { border-left: 4px solid var(--gold); }
+.risk-card.opportunity { border-left: 4px solid var(--green); }
+.risk-card h4 { color: var(--text-0); margin-bottom: 8px; font-size: 15px; }
+.risk-card p { color: var(--text-1); font-size: 13px; }
+
+/* ===== Sources list ===== */
+.source-list { font-size: 12px; }
+.source-list a { color: var(--accent-2); text-decoration: none; }
+.source-list a:hover { text-decoration: underline; }
+.source-list li { margin-bottom: 6px; padding: 4px 0; color: var(--text-1); list-style: none; }
+.source-list h4 { color: var(--accent); margin: 14px 0 10px; font-size: 14px; }
+
+/* ===== Charts ===== */
+.chart-container { width: 100%; background: var(--bg-0); border-radius: 8px; }
+#network-chart { height: 720px; }
+#scatter-chart { height: 540px; }
+#heatmap-chart { height: 740px; }
+#bar-chart { height: 560px; }
+#equity-chart { height: 560px; }
+#geomap { height: 720px; border-radius: 8px; }
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--text-1);
+}
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+/* ===== Leaflet dark popup ===== */
+.leaflet-popup-content-wrapper {
+  background: #1c2333; color: #e8ecf4;
+  border: 1px solid #2f3a52; border-radius: 10px;
+}
+.leaflet-popup-tip { background: #1c2333; border: 1px solid #2f3a52; }
+.leaflet-popup-close-button { color: #7d8aa3 !important; }
+.leaflet-popup-close-button:hover { color: #ffb84d !important; }
+.leaflet-popup-content { margin: 12px 14px; min-width: 220px; font-size: 12px; }
+.leaflet-control-attribution { background: rgba(10,14,23,0.8) !important; color: #7d8aa3 !important; }
+.leaflet-control-attribution a { color: #66e0ff !important; }
+.leaflet-control-zoom a { background: #131826 !important; color: #e8ecf4 !important; border-color: #2f3a52 !important; }
+.leaflet-control-zoom a:hover { background: #1c2333 !important; color: #ffb84d !important; }
+.cluster-label {
+  background: rgba(28,35,51,0.92);
+  border: 1px solid #2f3a52;
+  border-radius: 999px;
+  padding: 4px 12px;
+  color: #ffb84d;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.popup-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid #2f3a52; }
+.popup-title .pt-code { color: #ffb84d; margin-left: 4px; }
+.popup-row { display: flex; gap: 8px; margin-bottom: 3px; font-size: 11px; }
+.popup-row .pl { color: #7d8aa3; width: 56px; flex-shrink: 0; }
+.popup-row .pv { color: #b8c2d6; }
+
+/* ===== Disclaimer ===== */
+.disclaimer {
+  margin-top: 24px;
+  padding: 14px 18px;
+  background: rgba(255, 115, 115, 0.06);
+  border: 1px solid rgba(255, 115, 115, 0.2);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-1);
+}
+.disclaimer strong { color: var(--red); }
+
+@media (max-width: 1100px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3, .grid-2, .risk-grid { grid-template-columns: 1fr; }
+  .chain-row { grid-template-columns: 1fr; }
+  #network-chart { height: 560px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ===== 封面 ===== -->
+  <div class="cover-strip">
+    <h1>台灣半導體供應鏈 × 美國 AI 紅利 ｜ 完整儀表板</h1>
+    <div class="subtitle">深度報告（5 大章節）+ 互動視覺化（6 種圖表）整合版 ‧ 2026-05-08 ‧ 23 家公司</div>
+  </div>
+
+  <!-- ===== 公開版免責橫幅 ===== -->
+  <div style="background: rgba(255,115,115,0.08); border: 1px solid rgba(255,115,115,0.3); border-left: 4px solid var(--red); border-radius: 8px; padding: 12px 18px; margin-bottom: 16px; font-size: 12px; color: var(--text-1); line-height: 1.7;">
+    <strong style="color: var(--red);">⚠️ 重要免責聲明：</strong>
+    本儀表板為<strong>個人投資研究記錄</strong>，<strong>不構成任何形式的投資建議或要約</strong>。所有 EPS 與營收數字均區分〔實際公告〕與〔法人預估〕，但仍可能含誤差或過時資訊。實際投資決策請以最新公開資訊觀測站資料、公司年報、與專業財務顧問意見為準。作者不對因使用本資料造成的任何損失負責。
+  </div>
+
+  <!-- ===== Tab Bar ===== -->
+  <div class="tab-bar">
+    <span class="tab-group-label">📋 報告</span>
+    <button class="tab active" data-tab="summary">摘要</button>
+    <button class="tab" data-tab="chain">產業鏈</button>
+    <button class="tab" data-tab="cards">23 家公司</button>
+    <span class="tab-divider"></span>
+    <span class="tab-group-label">📊 視覺化</span>
+    <button class="tab" data-tab="network">網路圖</button>
+    <button class="tab" data-tab="scatter">財務散布</button>
+    <button class="tab" data-tab="heatmap">受惠熱力</button>
+    <button class="tab" data-tab="bar">EPS 排行</button>
+    <button class="tab" data-tab="equity">持股關係</button>
+    <button class="tab" data-tab="geomap">地圖聚落</button>
+    <span class="tab-divider"></span>
+    <span class="tab-group-label">📎 附件</span>
+    <button class="tab" data-tab="risk">風險展望</button>
+    <button class="tab" data-tab="numbers">數字核對</button>
+    <button class="tab" data-tab="sources">資料來源</button>
+  </div>
+
+  <!-- ===== Panel 1: 執行摘要 ===== -->
+  <div class="panel active" id="panel-summary">
+    <div class="section-title">執行摘要</div>
+    <div class="section-subtitle">為什麼台灣是這一輪 AI 浪潮最深、最全面的受益者</div>
+
+    <div class="callout">
+      <div class="callout-title">三句話結論</div>
+      ① 美國 AI 算力大爆發的瓶頸，<strong>不在 GPU、而在先進製程與先進封裝</strong>，這兩塊台灣合計掌控全球 70% 以上產能。<br>
+      ② Nvidia 已在 2026-2027 年訂下台積電 CoWoS 產能的 60% 左右，等於整個台灣半導體後段供應鏈被 Nvidia 一家公司「排隊預定」。<br>
+      ③ 龍頭股估值已偏高，但<strong>第二、第三層供應商（設備/IP/材料/載板/光通訊）</strong>仍有相當多 2026-2027 年獲利能見度高、估值合理的標的。
+    </div>
+
+    <div class="grid-4" style="margin-top: 18px;">
+      <div class="kpi">
+        <div class="num">7.1 兆</div>
+        <div class="lbl">台幣（2026 預估）</div>
+        <div class="desc">台灣半導體產業總產值，YoY 約 +10%</div>
+      </div>
+      <div class="kpi">
+        <div class="num">73%</div>
+        <div class="lbl">2026 預估</div>
+        <div class="desc">台積電全球晶圓代工市佔，受惠 AI 算力需求攀升</div>
+      </div>
+      <div class="kpi">
+        <div class="num">11–13 萬片</div>
+        <div class="lbl">月產能（2026 末）</div>
+        <div class="desc">台積電 CoWoS 月產能目標，約為 2024 年初的 4–5 倍</div>
+      </div>
+      <div class="kpi">
+        <div class="num">~60%</div>
+        <div class="lbl">客戶集中度</div>
+        <div class="desc">Nvidia 包下 TSMC 2026 CoWoS 產能比重，Rubin 為主</div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top: 16px;">
+      <div class="kpi">
+        <div class="num">23</div>
+        <div class="lbl">本報告深度分析公司數</div>
+        <div class="desc">5 大主題 / 6 個產業段，標註〔實際〕vs〔法人預估〕</div>
+      </div>
+      <div class="kpi">
+        <div class="num">11</div>
+        <div class="lbl">美方客戶節點</div>
+        <div class="desc">Nvidia / AWS / Google / Apple / Meta / Microsoft 等</div>
+      </div>
+      <div class="kpi">
+        <div class="num">50+</div>
+        <div class="lbl">客戶供應關係邊</div>
+        <div class="desc">含持股、供應、設備代工等多型關係，互動網路圖中可探</div>
+      </div>
+    </div>
+
+    <div class="callout success" style="margin-top: 18px;">
+      <div class="callout-title">分析師核心配置建議</div>
+      <strong>底層（30-40%）</strong>：台積電 + 廠務工程（漢唐／帆宣）— 訂單能見度長、波動小<br>
+      <strong>中層（30-40%）</strong>：CoWoS 三傑（家登、辛耘、萬潤、弘塑）+ ASIC/IP（力旺、創意、世芯）— 直接受惠 AI capex<br>
+      <strong>衛星（20-30%）</strong>：高速 CCL（台光電）、液冷（奇鋐）、BMC（信驊）、矽光子（聯亞）— 高估值但純度高<br>
+      <strong>避開</strong>：中國價格戰前線（嘉晶長期看好但短線不宜重倉）、過度集中 Nvidia 單一客戶之中小型代工廠
+    </div>
+  </div>
+
+  <!-- ===== Panel 2: 產業鏈 ===== -->
+  <div class="panel" id="panel-chain">
+    <div class="section-title">台灣半導體產業鏈總覽 + AI 受惠映射</div>
+    <div class="section-subtitle">由上游到下游、由材料到散熱模組，每一段台灣都有具體上市櫃對應</div>
+
+    <div class="chain-stack">
+      <div class="chain-row">
+        <div class="chain-label">上游：IP 與 IC 設計<span class="sub">UPSTREAM ‧ 矽智財/設計服務</span></div>
+        <div class="chain-tags">
+          <span class="chip hot">聯發科 2454</span>
+          <span class="chip">瑞昱 2379</span>
+          <span class="chip cool">力旺 3529（IP）</span>
+          <span class="chip cool">M31 6643（IP）</span>
+          <span class="chip cool">智原 3035（ASIC+IP）</span>
+          <span class="chip cool">創意 3443（ASIC）</span>
+          <span class="chip cool">世芯-KY 3661（ASIC）</span>
+        </div>
+      </div>
+      <div class="chain-row">
+        <div class="chain-label">中游：晶圓代工<span class="sub">MIDSTREAM ‧ Foundry</span></div>
+        <div class="chain-tags">
+          <span class="chip hot">台積電 2330</span>
+          <span class="chip">聯電 2303</span>
+          <span class="chip">世界先進 5347</span>
+          <span class="chip cool">力積電 6770</span>
+        </div>
+      </div>
+      <div class="chain-row">
+        <div class="chain-label">中游：設備與廠務工程<span class="sub">EQUIPMENT &amp; FACILITY</span></div>
+        <div class="chain-tags">
+          <span class="chip cool">京鼎 3413</span>
+          <span class="chip cool">辛耘 3583</span>
+          <span class="chip cool">弘塑 3131</span>
+          <span class="chip cool">萬潤 6187</span>
+          <span class="chip cool">家登 3680</span>
+          <span class="chip cool">廣運 6125</span>
+          <span class="chip cool">漢唐 2404</span>
+          <span class="chip cool">帆宣 6196</span>
+        </div>
+      </div>
+      <div class="chain-row">
+        <div class="chain-label">中游：材料與化學<span class="sub">MATERIALS</span></div>
+        <div class="chain-tags">
+          <span class="chip cool">中砂 1560（CMP/再生晶圓）</span>
+          <span class="chip cool">光洋科 1785（靶材）</span>
+          <span class="chip cool">崇越 5434（信越代理）</span>
+        </div>
+      </div>
+      <div class="chain-row">
+        <div class="chain-label">下游：封裝測試<span class="sub">OSAT</span></div>
+        <div class="chain-tags">
+          <span class="chip hot">日月光投控 3711</span>
+          <span class="chip">力成 6239</span>
+          <span class="chip">京元電子 2449</span>
+        </div>
+      </div>
+      <div class="chain-row">
+        <div class="chain-label">下游：基板/PCB/CCL<span class="sub">SUBSTRATE &amp; PCB</span></div>
+        <div class="chain-tags">
+          <span class="chip cool">台光電 2383（CCL）</span>
+          <span class="chip cool">景碩 3189（ABF/BT）</span>
+          <span class="chip">欣興 3037</span>
+          <span class="chip">南電 8046</span>
+        </div>
+      </div>
+      <div class="chain-row">
+        <div class="chain-label">第三類半導體<span class="sub">SiC / GaN</span></div>
+        <div class="chain-tags">
+          <span class="chip cool">嘉晶 3016（磊晶）</span>
+          <span class="chip">漢磊 3707</span>
+        </div>
+      </div>
+      <div class="chain-row">
+        <div class="chain-label">光通訊／矽光子<span class="sub">OPTICAL ‧ CPO 概念</span></div>
+        <div class="chain-tags">
+          <span class="chip cool">聯亞 3081（InP 磊晶）</span>
+          <span class="chip">華星光 4979</span>
+          <span class="chip">光環 3234</span>
+        </div>
+      </div>
+      <div class="chain-row">
+        <div class="chain-label">下游：機構/散熱/伺服器<span class="sub">AI SERVER ECOSYSTEM</span></div>
+        <div class="chain-tags">
+          <span class="chip hot">奇鋐 3017（液冷）</span>
+          <span class="chip cool">勤誠 8210（機殼）</span>
+          <span class="chip cool">信驊 5274（BMC）</span>
+          <span class="chip">雙鴻 3324</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="callout-title">產業鏈讀法</div>
+      <span class="chip hot">橘色＝權值龍頭</span>　<span class="chip cool">藍色＝本報告深入剖析的中小型／隱形冠軍</span>　<span class="chip">灰色＝同業參考</span>
+    </div>
+
+    <h3 class="cat-header" style="margin-top: 32px;">▌台廠對應美國 AI／半導體產業的紅利映射</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 22%">美方瓶頸 / 需求</th>
+          <th style="width: 30%">技術內容</th>
+          <th>台灣對應供應鏈（粗體＝本報告深入分析）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>2nm／A16 先進製程</strong></td><td>Nvidia Rubin、AMD MI400、Apple、Broadcom 全部塞進台積電 N2/A16</td><td>台積電 2330、<strong>京鼎 3413</strong>、<strong>辛耘 3583</strong>、<strong>弘塑 3131</strong>、<strong>中砂 1560</strong>、<strong>崇越 5434</strong>、<strong>光洋科 1785</strong></td></tr>
+        <tr><td><strong>CoWoS 先進封裝</strong></td><td>2026 月產能 11–13 萬片，2027 突破 15 萬片；Nvidia 一家拿走 60%</td><td>台積電（自製）、日月光投控 3711、<strong>家登 3680</strong>、<strong>萬潤 6187</strong>、<strong>弘塑 3131</strong>、<strong>辛耘 3583</strong></td></tr>
+        <tr><td><strong>HBM3e / HBM4</strong></td><td>每張 GPU 配 6–8 顆 HBM，HBM 用矽晶圓需求 +76% YoY</td><td>SK Hynix / Micron / Samsung 為主，台廠透過 <strong>中砂 1560</strong>、<strong>光洋科 1785</strong>、<strong>崇越 5434</strong> 受惠</td></tr>
+        <tr><td><strong>ASIC 客製化晶片</strong></td><td>Google TPU、AWS Trainium、Meta MTIA、Tesla AI5、Microsoft Maia</td><td><strong>世芯-KY 3661</strong>（AWS）、<strong>創意 3443</strong>（Google/Tesla）、<strong>智原 3035</strong>、<strong>力旺 3529</strong>、<strong>M31 6643</strong></td></tr>
+        <tr><td><strong>ABF / BT 載板</strong></td><td>Ajinomoto 樹脂壟斷，但生產工序 65% 在台灣三雄</td><td><strong>景碩 3189</strong>、欣興 3037、南電 8046</td></tr>
+        <tr><td><strong>高速 CCL（M8/M9）</strong></td><td>800G/1.6T 交換器、AI 加速卡專用低介電基材</td><td><strong>台光電 2383</strong>（全球第一 18.9%）</td></tr>
+        <tr><td><strong>BMC 伺服器管理晶片</strong></td><td>每台 AI 伺服器至少 1 顆，全球前 5 大 AI 伺服器廠 100% 採用</td><td><strong>信驊 5274</strong>（市占 70-80%）</td></tr>
+        <tr><td><strong>液冷散熱</strong></td><td>GB200/GB300/Rubin 進入液冷世代，1U 功耗 1500W+</td><td><strong>奇鋐 3017</strong>（GB200 冷板市占 70%）、雙鴻 3324</td></tr>
+        <tr><td><strong>機殼/機櫃整合</strong></td><td>Nvidia NVL72 整櫃題材</td><td><strong>勤誠 8210</strong>（NVIDIA GB 系列）</td></tr>
+        <tr><td><strong>矽光子 / CPO</strong></td><td>2026-2027 年 800G→1.6T 升級、Nvidia 開始導入 CPO</td><td><strong>聯亞 3081</strong>（台灣唯一 InP 磊晶）</td></tr>
+        <tr><td><strong>晶圓廠擴產</strong></td><td>台積電亞利桑那 P2/P3、熊本、德勒斯登</td><td><strong>漢唐 2404</strong>（在手 1322 億）、<strong>帆宣 6196</strong>、<strong>廣運 6125</strong></td></tr>
+        <tr><td><strong>第三類半導體</strong></td><td>AI 伺服器電源 48V→800V 轉換</td><td><strong>嘉晶 3016</strong>（GaN/SiC 磊晶）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== Panel 3: 23 家公司卡片 ===== -->
+  <div class="panel" id="panel-cards">
+    <div class="section-title">23 家代表公司深度卡片</div>
+    <div class="section-subtitle">分為 6 個子題，每張卡片含營收/EPS（已標註實際 vs 預估）、客戶結構、成長動能、風險點</div>
+
+    <h3 class="cat-header">▌4.1 龍頭定錨</h3>
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">台積電 <span class="code">2330</span></div><div class="company-tagline">全球先進製程與 CoWoS 雙重壟斷者</div></div>
+        <div class="company-tags"><span class="chip hot">權值龍頭</span><span class="chip">2nm</span><span class="chip">CoWoS</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value gold">66.25 元</div><div class="m-note">YoY +46.4%</div></div>
+        <div class="metric"><div class="m-label">2026 預估 EPS</div><div class="m-value">100–110 元</div><div class="m-note">法人區間</div></div>
+        <div class="metric"><div class="m-label">2026 預估營收成長</div><div class="m-value green">~30% YoY</div><div class="m-note">公司法說口徑</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">關鍵事實</span>2025 美元營收年增 35.9%，先進製程（7nm 以下）已占晶圓營收 74%（N3=28%、N5=35%）。HPC 平台佔比已超過手機。</p>
+        <p><span class="label-line">2026-2027 動能</span>Rubin (N3P)、Apple A20 (N2)、AMD MI400 均已下單；CoWoS 月產能由 2025 末約 6 萬片擴至 2026 末 11-13 萬片。</p>
+        <p><span class="label-line">風險</span>地緣政治、新台幣匯率（每升值 1% 約侵蝕毛利率 0.4pp）、美國 Fab21 P2/P3 初期良率與成本拖累。</p>
+      </div>
+    </div>
+
+    <h3 class="cat-header">▌4.2 矽智財與 ASIC 設計服務（5 家）</h3>
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">力旺 <span class="code">3529</span></div><div class="company-tagline">全球唯一 OTP/MTP 邏輯製程 eNVM IP 龍頭</div></div>
+        <div class="company-tags"><span class="chip cool">隱形冠軍</span><span class="chip">IP 授權</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value gold">25.6 元</div><div class="m-note">2025 營收 38.49 億</div></div>
+        <div class="metric"><div class="m-label">2026 法人預估</div><div class="m-value">YoY +20-30%</div><div class="m-note">FinFET tape-out 已破百</div></div>
+        <div class="metric"><div class="m-label">毛利率</div><div class="m-value green">~95%</div><div class="m-note">純授權</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">隱形原因</span>每一顆採用先進製程的 SoC 幾乎都會配置 eNVM（密鑰、校正、安全啟動），力旺 IP 是 TSMC 邏輯製程從 16nm 一路到 2nm 的<strong>內建選項</strong>。</p>
+        <p><span class="label-line">客戶</span>Qualcomm、Broadcom、聯發科已長期授權；2026 ARM、NVIDIA 平台逐步導入。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">M31 <span class="code">6643</span></div><div class="company-tagline">高速介面 IP 第二陣營領軍</div></div>
+        <div class="company-tags"><span class="chip cool">轉折股</span><span class="chip">IP</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2024 EPS〔實際〕</div><div class="m-value">3.05 元</div><div class="m-note">YoY -70.8%</div></div>
+        <div class="metric"><div class="m-label">2025 預估 EPS</div><div class="m-value gold">8.42 元</div><div class="m-note">谷底回升</div></div>
+        <div class="metric"><div class="m-label">2026 預估 EPS</div><div class="m-value green">15.89 元</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">關鍵題材</span>已啟動與美國某大型晶圓廠 2nm IP 共同開發、與美 CSP 合作高速介面 IP。客戶涵蓋 TSMC、GlobalFoundries、SMIC，及 IC 設計端的 MediaTek 等。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">智原 <span class="code">3035</span></div><div class="company-tagline">聯電集團 ASIC 設計服務老牌軍</div></div>
+        <div class="company-tags"><span class="chip cool">轉型股</span><span class="chip">ASIC + IP</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 前三季 EPS〔實際〕</div><div class="m-value">2.01 元</div></div>
+        <div class="metric"><div class="m-label">業務結構</div><div class="m-value">74% / 14% / 12%</div><div class="m-note">Turnkey/NRE/IP</div></div>
+        <div class="metric"><div class="m-label">2026 動能</div><div class="m-value gold">4nm AI ASIC 新單</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">突破點</span>已拿下三星 4nm AI ASIC 案，並取得北美客戶 2.5D 與 3D 先進封裝新案，從成熟製程跳級先進製程的<strong>明確訊號</strong>。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">創意電子 <span class="code">3443</span></div><div class="company-tagline">台積電子公司 ‧ ASIC 三雄之一</div></div>
+        <div class="company-tags"><span class="chip cool">TSMC 嫡系</span><span class="chip">ASIC</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 預估 EPS</div><div class="m-value gold">30–40 元</div></div>
+        <div class="metric"><div class="m-label">2025 AI 營收比</div><div class="m-value green">~25%</div><div class="m-note">2024 為 15%</div></div>
+        <div class="metric"><div class="m-label">2025Q1 EPS〔實際〕</div><div class="m-value">12.28 元</div><div class="m-note">YoY +62.9%</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">主力訂單</span>Google AI ASIC、Tesla AI5 量產協助；下半年 AI 營收比突破 40%。台積電持股 34.84%，享有<strong>系統性優先權</strong>。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">世芯-KY <span class="code">3661</span></div><div class="company-tagline">AWS / Intel ASIC 主力供應商</div></div>
+        <div class="company-tags"><span class="chip cool">AWS 概念</span><span class="chip">HPC ASIC</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value gold">25.44 元</div></div>
+        <div class="metric"><div class="m-label">HPC 營收比</div><div class="m-value">95%</div></div>
+        <div class="metric"><div class="m-label">客戶集中度</div><div class="m-value">美國 ~87%</div><div class="m-note">AWS 為最大</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">2026 觀察</span>AWS Trainium 已年營收破 200 億美元，外賣比重提高將直接受惠；ADAS 業務 2025 末量產，是 2026 第二曲線。</p>
+      </div>
+    </div>
+
+    <h3 class="cat-header">▌4.3 CoWoS 先進封裝設備（5 家）</h3>
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">家登精密 <span class="code">3680</span></div><div class="company-tagline">EUV/High-NA 光罩盒全球唯一第三方供應商</div></div>
+        <div class="company-tags"><span class="chip cool">高護城河</span><span class="chip">FOUP/光罩盒</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value gold">9.43 元</div></div>
+        <div class="metric"><div class="m-label">2025 全年營收</div><div class="m-value">73.44 億</div></div>
+        <div class="metric"><div class="m-label">2026 預估 EPS</div><div class="m-value green">19.2 元</div><div class="m-note">營收估 100.8 億</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">護城河</span>2025/06 取得 ASML High-NA EUV 認證，可一次承載兩張光罩。</p>
+        <p><span class="label-line">CoWoS 新動能</span>CoWoS FOUP 為 2026 新增動能；CoPoS 載具於 1H26 驗證、2H26 挹注營收。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">辛耘 <span class="code">3583</span></div><div class="company-tagline">濕製程設備 + 再生晶圓雙引擎</div></div>
+        <div class="company-tags"><span class="chip cool">CoWoS 三傑</span><span class="chip">Wet Bench</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2024 全年 EPS〔實際〕</div><div class="m-value">11.54 元</div></div>
+        <div class="metric"><div class="m-label">2025 全年營收〔實際〕</div><div class="m-value gold">113.72 億</div><div class="m-note">YoY +17.4%</div></div>
+        <div class="metric"><div class="m-label">2025 資本支出</div><div class="m-value">17 億</div><div class="m-note">六成投入再生晶圓</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">雙軌成長</span>單晶圓清洗設備是 CoWoS 必備；再生晶圓受惠先進製程晶圓量增加，台積電 2nm 起需求彈升。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">京鼎 <span class="code">3413</span></div><div class="company-tagline">應用材料 (AMAT) 全球最大代工夥伴</div></div>
+        <div class="company-tags"><span class="chip cool">鴻海集團</span><span class="chip">設備代工</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value gold">21.44 元</div></div>
+        <div class="metric"><div class="m-label">2025 全年營收〔實際〕</div><div class="m-value">208.42 億</div><div class="m-note">YoY +26.7%</div></div>
+        <div class="metric"><div class="m-label">2026 WFE 估</div><div class="m-value green">+7-9%</div><div class="m-note">公司營收為 WFE 2.2 倍</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">重要事實</span>京鼎超過 80% 營收來自單一客戶 AMAT；AMAT 是 CVD/PVD/Etch/CMP 全球三大設備商之一。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">弘塑 <span class="code">3131</span></div><div class="company-tagline">CoWoS 先進封裝濕製程關鍵設備</div></div>
+        <div class="company-tags"><span class="chip cool">CoWoS 三傑</span><span class="chip">先進封裝</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value gold">45.48 元</div><div class="m-note">YoY +56%</div></div>
+        <div class="metric"><div class="m-label">2025 全年營收</div><div class="m-value">65.14 億</div></div>
+        <div class="metric"><div class="m-label">2025 設備出貨</div><div class="m-value">170-200 台</div><div class="m-note">YoY +70-100%</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">CoWoS 角色</span>台積電 CoWoS 製程<strong>初期關鍵濕製程供應商</strong>。香山二期 2026 投產後產能倍增。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">萬潤 <span class="code">6187</span></div><div class="company-tagline">CoWoS 點膠 + AOI 雙王牌</div></div>
+        <div class="company-tags"><span class="chip cool">CoWoS 三傑</span><span class="chip">CPO 概念</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 預估 EPS</div><div class="m-value gold">15.50 元</div></div>
+        <div class="metric"><div class="m-label">2026 預估 EPS</div><div class="m-value green">18.45 元</div><div class="m-note">YoY +19%</div></div>
+        <div class="metric"><div class="m-label">CPO 營收占比</div><div class="m-value">2026E 9% / 2027E 35%</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">關鍵設備</span>萬潤點膠機與 AOI 在先進封裝<strong>近壟斷地位</strong>。CPO 矽光子高精度設備已進入客戶驗證。</p>
+      </div>
+    </div>
+
+    <h3 class="cat-header">▌4.4 廠務工程與自動化（3 家）</h3>
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">漢唐 <span class="code">2404</span></div><div class="company-tagline">台積電無塵室統包首選</div></div>
+        <div class="company-tags"><span class="chip cool">擴廠紅利</span><span class="chip">無塵室</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value gold">48.08 元</div><div class="m-note">連四年新高</div></div>
+        <div class="metric"><div class="m-label">在手訂單</div><div class="m-value green">~1,322 億</div></div>
+        <div class="metric"><div class="m-label">2025Q3 美國營收佔</div><div class="m-value">25.6%</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">為何要看</span>同時受惠台灣 2nm + 美國 Fab21 P2/P3 + 德勒斯登。在手訂單足養 1-2 年工程量。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">帆宣 <span class="code">6196</span></div><div class="company-tagline">廠務系統整合 + 設備代理多角化</div></div>
+        <div class="company-tags"><span class="chip cool">擴廠紅利</span><span class="chip">系統整合</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value gold">15.5 元</div><div class="m-note">YoY +73%</div></div>
+        <div class="metric"><div class="m-label">在手訂單</div><div class="m-value">~1,080 億</div></div>
+        <div class="metric"><div class="m-label">海外布局</div><div class="m-value">美 + 德</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">差異化</span>除工程外有設備代理利潤池，<strong>毛利結構更分散</strong>。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">廣運 <span class="code">6125</span></div><div class="company-tagline">OHT/AMR 晶圓搬運自動化</div></div>
+        <div class="company-tags"><span class="chip cool">轉機股</span><span class="chip">自動化</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2024 → 2025</div><div class="m-value">虧轉盈</div></div>
+        <div class="metric"><div class="m-label">在手訂單</div><div class="m-value">~70 億</div></div>
+        <div class="metric"><div class="m-label">半導體訂單 2025</div><div class="m-value green">+200% 以上</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">第二題材</span>代理德國 NEURA Robotics 人形機器人，2026 上半年首批出貨給半導體客戶測試。</p>
+      </div>
+    </div>
+
+    <h3 class="cat-header">▌4.5 載板、高速 CCL 與關鍵材料（5 家）</h3>
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">台光電 <span class="code">2383</span></div><div class="company-tagline">高速 CCL 全球第一（市占 18.9%）</div></div>
+        <div class="company-tags"><span class="chip cool">隱形冠軍</span><span class="chip">高速 CCL</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全球 CCL 市占</div><div class="m-value gold">18.9%</div></div>
+        <div class="metric"><div class="m-label">2026 月產能目標</div><div class="m-value">~750 萬張</div></div>
+        <div class="metric"><div class="m-label">M7+ 產能利用率</div><div class="m-value green">120-140%</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">技術門檻</span>高速 CCL 須同時控制 Low-Dk 與 Low-Df，由<strong>自製樹脂與聚合配方決定</strong>。M9 對應 1.6T 交換器，2H26 量產。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">景碩 <span class="code">3189</span></div><div class="company-tagline">ABF + BT 載板雙料、ASIC 第三供應商</div></div>
+        <div class="company-tags"><span class="chip cool">轉折股</span><span class="chip">ABF/BT</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 EPS〔實際〕</div><div class="m-value">3.51 元</div></div>
+        <div class="metric"><div class="m-label">2026 預估 EPS</div><div class="m-value gold">7.75-9.16 元</div></div>
+        <div class="metric"><div class="m-label">2027 預估 EPS</div><div class="m-value green">~18.04 元</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">為何看好</span>切入 Google TPU、Meta MTIA 的 ABF 第三供應商；NVIDIA Grace/Vera CPU 與 NVSwitch 市占快速提升。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">中砂 <span class="code">1560</span></div><div class="company-tagline">CMP 鑽石碟 + 12 吋再生晶圓雙王</div></div>
+        <div class="company-tags"><span class="chip cool">隱形冠軍</span><span class="chip">CMP 耗材</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value gold">9.28 元</div></div>
+        <div class="metric"><div class="m-label">2026 預估 EPS</div><div class="m-value green">13.64 元</div><div class="m-note">YoY +49%</div></div>
+        <div class="metric"><div class="m-label">12 吋再生晶圓</div><div class="m-value">33 萬片/月</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">隱形邏輯</span>每代先進製程 CMP 道次都增加；HBM 用矽晶圓需求 +76% YoY 帶動鑽石碟<strong>耗材消耗倍增</strong>。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">光洋科 <span class="code">1785</span></div><div class="company-tagline">半導體靶材 + HDD 靶材雙引擎</div></div>
+        <div class="company-tags"><span class="chip cool">資料中心題材</span><span class="chip">貴金屬靶材</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value gold">3.14 元</div></div>
+        <div class="metric"><div class="m-label">2025 合併營收〔實際〕</div><div class="m-value">394.11 億</div><div class="m-note">近 10 年新高</div></div>
+        <div class="metric"><div class="m-label">營業利益〔實際〕</div><div class="m-value green">41.45 億</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">兩條主軸</span>① 半導體靶材：切入 TSMC 2nm 釕靶；② HDD 靶材：AI 資料中心冷資料儲存爆發，能見度 12 個月以上。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">崇越 <span class="code">5434</span></div><div class="company-tagline">日本信越獨家代理 ‧ 半導體材料通路王</div></div>
+        <div class="company-tags"><span class="chip cool">通路王</span><span class="chip">信越代理</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value gold">21.81 元</div><div class="m-note">歷史新高</div></div>
+        <div class="metric"><div class="m-label">2025 全年營收〔實際〕</div><div class="m-value">675.8 億</div><div class="m-note">YoY +18.6%</div></div>
+        <div class="metric"><div class="m-label">代理產品</div><div class="m-value">信越光阻 + 空白晶圓 + Fujimi 研磨液</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">護城河</span>台、中、新加坡與部分美國的<strong>信越獨家代理權</strong>。最大客戶台積電。</p>
+      </div>
+    </div>
+
+    <h3 class="cat-header">▌4.6 伺服器生態系（BMC、散熱、機構、矽光子）（5 家）</h3>
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">信驊 <span class="code">5274</span></div><div class="company-tagline">全球 BMC 伺服器管理晶片龍頭（市占 70-80%）</div></div>
+        <div class="company-tags"><span class="chip cool">隱形冠軍</span><span class="chip">BMC 晶片</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2024 全年 EPS〔實際〕</div><div class="m-value">43.09 元</div></div>
+        <div class="metric"><div class="m-label">2025 累積 Q4〔實際〕</div><div class="m-value gold">103.92 元</div><div class="m-note">YoY +141%</div></div>
+        <div class="metric"><div class="m-label">2026 預估 EPS</div><div class="m-value green">~162.84 元</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">幾乎壟斷</span>全球前 5 大 AI 伺服器製造商<strong>100% 採用</strong>。客戶含 Google、Amazon、Microsoft、Meta。</p>
+        <p><span class="label-line">注意</span>本益比偏高，估值回檔通常與 AI 大盤情緒同步。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">奇鋐 <span class="code">3017</span></div><div class="company-tagline">AI 伺服器液冷散熱核心</div></div>
+        <div class="company-tags"><span class="chip cool">液冷王</span><span class="chip">GB200/GB300</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025Q1 EPS〔實際〕</div><div class="m-value gold">8.28 元</div><div class="m-note">YoY +103%</div></div>
+        <div class="metric"><div class="m-label">2026 預估 EPS</div><div class="m-value green">70.82 元</div><div class="m-note">YoY +45%</div></div>
+        <div class="metric"><div class="m-label">GB200 冷板市占</div><div class="m-value">&gt; 70%</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">完整解決方案</span>自製水冷板、Manifold、CDU，並整合「機殼+風扇+散熱模組」。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">勤誠 <span class="code">8210</span></div><div class="company-tagline">伺服器機殼 → 液冷機櫃整合者</div></div>
+        <div class="company-tags"><span class="chip cool">轉型股</span><span class="chip">NVIDIA GB</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025H1 EPS〔實際〕</div><div class="m-value">12.4 元</div></div>
+        <div class="metric"><div class="m-label">2025-2027 CAGR 預估</div><div class="m-value gold">~37%</div></div>
+        <div class="metric"><div class="m-label">AI 伺服器營收占比</div><div class="m-value green">~65%</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">轉型</span>由純機殼代工升級為「液冷機櫃 + 系統整合」。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">聯亞 <span class="code">3081</span></div><div class="company-tagline">台灣唯一 InP 磊晶自製，CPO 概念股</div></div>
+        <div class="company-tags"><span class="chip cool">CPO/矽光子</span><span class="chip">InP 磊晶</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value">4.66 元</div></div>
+        <div class="metric"><div class="m-label">2026Q1 EPS〔實際〕</div><div class="m-value gold">3.44 元</div><div class="m-note">YoY +648%</div></div>
+        <div class="metric"><div class="m-label">矽光營收占比</div><div class="m-value green">2027 &gt; 80%</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">CSP 指定夥伴</span>美國大型雲端供應商客製化 ASIC 光收發模組的<strong>指定矽光子晶片設計夥伴</strong>。</p>
+      </div>
+    </div>
+
+    <div class="company-card">
+      <div class="company-head">
+        <div><div class="company-name">嘉晶 <span class="code">3016</span></div><div class="company-tagline">台灣最早 8 吋 SiC/GaN 磊晶廠</div></div>
+        <div class="company-tags"><span class="chip cool">第三代半導體</span><span class="chip">磊晶</span></div>
+      </div>
+      <div class="metric-row">
+        <div class="metric"><div class="m-label">2025 全年 EPS〔實際〕</div><div class="m-value red">0.07 元</div><div class="m-note">中國價格戰拖累</div></div>
+        <div class="metric"><div class="m-label">2026 展望</div><div class="m-value gold">雙位數成長</div></div>
+        <div class="metric"><div class="m-label">GaN 動能</div><div class="m-value green">YoY +73%</div></div>
+      </div>
+      <div class="company-body">
+        <p><span class="label-line">注意</span><strong>不適合純價值投資</strong>。產業位置好但短期獲利能見度弱，建議列為「題材性配置」非主要部位。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Panel 4: 網路圖 ===== -->
+  <div class="panel" id="panel-network">
+    <div class="panel-title">客戶關係網路圖：誰在拉動誰</div>
+    <div class="panel-desc">節點大小 = 2025 年 EPS（獲利規模）／顏色 = 產業段／粗線 = 高度依賴關係。可拖曳節點、滾輪縮放。</div>
+    <div class="legend-row">
+      <span class="legend-item"><span class="legend-dot" style="background: #c39bff;"></span>美國 AI 客戶</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #ff7373;"></span>晶圓代工</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #ffb84d;"></span>IP / ASIC</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #66e0ff;"></span>設備</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #4dd57a;"></span>材料/通路</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #c39bff;"></span>CCL/載板</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #ffd166;"></span>AI 伺服器</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #ff8edd;"></span>矽光子/三半</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #b0bec5;"></span>廠務工程</span>
+    </div>
+    <div id="network-chart" class="chart-container"></div>
+    <div class="callout">
+      <div class="callout-title">看懂這張圖的三個重點</div>
+      ① <strong>TSMC 是全宇宙中心</strong>：左邊接住所有美方客戶（Nvidia、AMD、Apple、Broadcom），右邊餵養 12+ 家供應鏈。<br>
+      ② <strong>信驊 5274 是另一個樞紐</strong>：直接與 5+ 家美方 hyperscaler 建立關係，繞過 TSMC。<br>
+      ③ <strong>創意 3443 同時是 TSMC 子公司、Google 客戶、Tesla 客戶</strong>：稀有的「三重關係節點」。
+    </div>
+  </div>
+
+  <!-- ===== Panel 5: 財務散布 ===== -->
+  <div class="panel" id="panel-scatter">
+    <div class="panel-title">財務散布圖：EPS × 美方客戶集中度</div>
+    <div class="panel-desc">X 軸 = 2025 年 EPS（對數刻度）／Y 軸 = 美方客戶集中度（依賴 Nvidia 或前三大 hyperscaler 比重）／泡泡大小 = 2025 全年營收。</div>
+    <div id="scatter-chart" class="chart-container"></div>
+    <div class="callout warn">
+      <strong>右上角的「高 EPS × 高客戶集中度」群組值得格外注意：</strong>世芯-KY、信驊、奇鋐、勤誠 同時暴露在 Nvidia / AWS / 前 5 大 AI 伺服器商之下。一旦 Hyperscaler 庫存修正，這群股票會 <strong>同步</strong> 修正。
+    </div>
+  </div>
+
+  <!-- ===== Panel 6: 熱力圖 ===== -->
+  <div class="panel" id="panel-heatmap">
+    <div class="panel-title">AI 受惠強度熱力圖：每家公司在哪幾個題材有曝險</div>
+    <div class="panel-desc">深色 = 高度受惠（核心業務）／橘色 = 直接受惠／中色 = 間接受惠／淡色 = 無關。</div>
+    <div id="heatmap-chart" class="chart-container"></div>
+  </div>
+
+  <!-- ===== Panel 7: EPS 排行 ===== -->
+  <div class="panel" id="panel-bar">
+    <div class="panel-title">2025 EPS 排行榜（部分為法人預估）</div>
+    <div class="panel-desc">由小到大橫向排列，對數刻度方便比較不同數量級。</div>
+    <div id="bar-chart" class="chart-container"></div>
+  </div>
+
+  <!-- ===== Panel 8: 持股關係 ===== -->
+  <div class="panel" id="panel-equity">
+    <div class="panel-title">持股與集團關係：背後的企業家族</div>
+    <div class="panel-desc">部分台廠是大集團子公司，這層關係影響它們的客戶布局與財報韌性。</div>
+    <div id="equity-chart" class="chart-container"></div>
+    <div class="callout">
+      <div class="callout-title">三個關鍵集團關係</div>
+      ① <strong>台積電持股創意 34.84%</strong>：所以創意能在先進製程／CoWoS 排位上享有「血緣」優勢。<br>
+      ② <strong>鴻海集團持股京鼎</strong>：鴻海透過京鼎切入半導體前段設備（AMAT 代工）。<br>
+      ③ <strong>漢民集團持股嘉晶與漢磊</strong>：少數「設備＋材料垂直整合」的本土集團。
+    </div>
+  </div>
+
+  <!-- ===== Panel 9: 地圖 ===== -->
+  <div class="panel" id="panel-geomap">
+    <div class="panel-title">地理分佈與產業聚落</div>
+    <div class="panel-desc">圈起來的是 4 大半導體聚落，色點 = 23 家公司總部，紫色方塊 = TSMC 海外 Fab。</div>
+    <div class="legend-row">
+      <span class="legend-item"><span class="legend-dot" style="background: #ff7373;"></span>晶圓代工</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #ffb84d;"></span>IP/ASIC</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #66e0ff;"></span>設備</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #4dd57a;"></span>材料/通路</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #c39bff;"></span>CCL/載板/海外Fab</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #ffd166;"></span>AI 伺服器</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #ff8edd;"></span>矽光子/三半</span>
+      <span class="legend-item"><span class="legend-dot" style="background: #b0bec5;"></span>廠務工程</span>
+      <span class="legend-item"><span class="legend-dot" style="background: rgba(255,184,77,0.18); border: 1px dashed #ffb84d;"></span>產業聚落圈</span>
+    </div>
+    <div id="geomap"></div>
+    <div class="callout">
+      <div class="callout-title">4 大聚落策略意涵</div>
+      ① <strong>新竹科學園區（含台元）</strong>：IC 設計+IP 高密度區（TSMC、力旺、M31、智原、創意、嘉晶、信驊）<br>
+      ② <strong>北北基</strong>：營運/通路/廠務 總指揮中心<br>
+      ③ <strong>桃園</strong>：載板+CCL+設備生產基地（台光電、景碩、京鼎竹南、家登觀音廠）<br>
+      ④ <strong>南科+大台南</strong>：矽光子+特殊製程新興軸（萬潤、聯亞、光洋科）
+    </div>
+    <div class="callout warn">
+      <strong>地緣風險：</strong>北部聚落合計超過 18 家公司，<strong>地震/颱風/限電</strong>同步性風險高。投資組合配置可考慮「北南並重」以降低區域風險。
+    </div>
+  </div>
+
+  <!-- ===== Panel 10: 風險展望 ===== -->
+  <div class="panel" id="panel-risk">
+    <div class="section-title">風險與展望</div>
+    <div class="section-subtitle">理性看待這一輪行情的四個結構性盲點</div>
+
+    <div class="risk-grid">
+      <div class="risk-card danger">
+        <h4>① 客戶集中度風險</h4>
+        <p>CoWoS 產能近 60% 給 Nvidia 一家，多檔台廠（家登、弘塑、萬潤、辛耘、奇鋐、勤誠）<strong>同時暴露在 Nvidia 庫存週期</strong>。</p>
+      </div>
+      <div class="risk-card danger">
+        <h4>② 中國競爭擴大</h4>
+        <p>IDC 預估 2026 中國 IC 設計市占擴至 45%（台灣 40%）。SiC 已先於 GaN 出現價格戰。</p>
+      </div>
+      <div class="risk-card caution">
+        <h4>③ 高估值落差</h4>
+        <p>奇鋐、信驊、台光電、家登 2026E PE 已達 25-40 倍。Hyperscaler Capex 增速由 +50% 降到 +20% 時，估值修正可能 30-40%。</p>
+      </div>
+      <div class="risk-card caution">
+        <h4>④ 匯率敏感度</h4>
+        <p>設備、材料、IP 多以美元計價，台幣每升值 1%，毛利率約壓縮 0.3-0.5pp。</p>
+      </div>
+      <div class="risk-card opportunity">
+        <h4>⑤ 中長線結構機會</h4>
+        <p>CoWoS 產能 2027 仍將吃緊，CPO/矽光子於 2026-2027 進入第一波量產，<strong>第二、第三波受惠廠才剛要啟動</strong>。</p>
+      </div>
+      <div class="risk-card opportunity">
+        <h4>⑥ 在手訂單能見度高</h4>
+        <p>漢唐 1,322 億、帆宣 1,080 億、廣運 70 億、萬潤訂單看到 2027；廠房工程＋自動化可作為防禦性配置。</p>
+      </div>
+    </div>
+
+    <div class="callout success" style="margin-top: 24px;">
+      <div class="callout-title">分析師結論（2026-05-08 立場）</div>
+      <strong>核心配置</strong>建議分三層：<br>
+      ‧ <strong>底層（30-40%）</strong>：台積電 + 廠務工程（漢唐／帆宣）— 訂單能見度長、波動小<br>
+      ‧ <strong>中層（30-40%）</strong>：CoWoS 三傑（家登、辛耘、萬潤、弘塑）+ ASIC IP（力旺、創意、世芯）— 直接受惠 AI capex<br>
+      ‧ <strong>衛星（20-30%）</strong>：高速 CCL（台光電）、液冷（奇鋐）、BMC（信驊）、矽光子（聯亞）— 高估值但純度高<br>
+      <strong>避開</strong>：中國價格戰前線（嘉晶長期看好但短線不宜重倉）、過度集中 Nvidia 單一客戶之中小型代工廠。
+    </div>
+  </div>
+
+  <!-- ===== Panel 11: 數字核對 ===== -->
+  <div class="panel" id="panel-numbers">
+    <div class="section-title">本報告核心數字快速核對表</div>
+    <div class="section-subtitle">所有 EPS / 營收均區分〔實際〕與〔法人預估〕，便於日後驗證</div>
+    <table>
+      <thead><tr><th>公司</th><th>代號</th><th class="t-right">2024 EPS</th><th class="t-right">2025 EPS</th><th class="t-right">2026E EPS</th><th>備註</th></tr></thead>
+      <tbody>
+        <tr><td>台積電</td><td>2330</td><td class="t-right">45.25</td><td class="t-right">66.25 〔實〕</td><td class="t-right">100-110 預估</td><td>2026 法人區間</td></tr>
+        <tr><td>力旺</td><td>3529</td><td class="t-right">~24</td><td class="t-right">25.6 〔實〕</td><td class="t-right">+20-30% YoY</td><td>純授權商業模式</td></tr>
+        <tr><td>M31</td><td>6643</td><td class="t-right">3.05 〔實〕</td><td class="t-right">8.42 預估</td><td class="t-right">15.89 預估</td><td>低基期回升</td></tr>
+        <tr><td>智原</td><td>3035</td><td class="t-right">~3.7</td><td class="t-right">前三季 2.01〔實〕</td><td class="t-right">看 4nm 認列</td><td>NRE → Turnkey 轉換</td></tr>
+        <tr><td>創意</td><td>3443</td><td class="t-right">~28</td><td class="t-right">30-40 預估</td><td class="t-right">法人續調升</td><td>Google/Tesla 訂單</td></tr>
+        <tr><td>世芯-KY</td><td>3661</td><td class="t-right">~32</td><td class="t-right">25.44 〔實〕</td><td class="t-right">回升中</td><td>Q4 18.29 元</td></tr>
+        <tr><td>家登</td><td>3680</td><td class="t-right">~6</td><td class="t-right">9.43 〔實〕</td><td class="t-right">19.2 預估</td><td>2026 營收估 100.8 億</td></tr>
+        <tr><td>辛耘</td><td>3583</td><td class="t-right">11.54 〔實〕</td><td class="t-right">營收 113.72 億</td><td class="t-right">續成長</td><td>EPS 待最終公告</td></tr>
+        <tr><td>京鼎</td><td>3413</td><td class="t-right">~17</td><td class="t-right">21.44 〔實〕</td><td class="t-right">YoY +7-15% 預估</td><td>WFE 2.2 倍成長</td></tr>
+        <tr><td>弘塑</td><td>3131</td><td class="t-right">~29</td><td class="t-right">45.48 〔實〕</td><td class="t-right">香山二期放量</td><td>YoY +56%</td></tr>
+        <tr><td>萬潤</td><td>6187</td><td class="t-right">~14.6</td><td class="t-right">15.50 預估</td><td class="t-right">18.45 預估</td><td>CPO 第二曲線</td></tr>
+        <tr><td>漢唐</td><td>2404</td><td class="t-right">32.94 〔實〕</td><td class="t-right">48.08 〔實〕</td><td class="t-right">續高檔</td><td>在手 1,322 億</td></tr>
+        <tr><td>帆宣</td><td>6196</td><td class="t-right">~9</td><td class="t-right">15.5 〔實〕</td><td class="t-right">+雙位數預估</td><td>在手 1,080 億</td></tr>
+        <tr><td>廣運</td><td>6125</td><td class="t-right">虧損</td><td class="t-right">轉盈</td><td class="t-right">看半導體 +200%</td><td>在手 70 億</td></tr>
+        <tr><td>中砂</td><td>1560</td><td class="t-right">7.10 〔實〕</td><td class="t-right">9.28 〔實〕</td><td class="t-right">13.64 預估</td><td>2nm + 再生晶圓</td></tr>
+        <tr><td>光洋科</td><td>1785</td><td class="t-right">~2.4</td><td class="t-right">3.14 〔實〕</td><td class="t-right">續成長</td><td>HDD + 半導體靶材</td></tr>
+        <tr><td>崇越</td><td>5434</td><td class="t-right">~18</td><td class="t-right">21.81 〔實〕</td><td class="t-right">+雙位數預估</td><td>歷史新高</td></tr>
+        <tr><td>台光電</td><td>2383</td><td class="t-right">~18</td><td class="t-right">高基期</td><td class="t-right">M9 量產</td><td>市占第一 18.9%</td></tr>
+        <tr><td>景碩</td><td>3189</td><td class="t-right">~0.1</td><td class="t-right">3.51 〔實〕</td><td class="t-right">7.75-9.16 預估</td><td>2027E ~18.04</td></tr>
+        <tr><td>信驊</td><td>5274</td><td class="t-right">43.09 〔實〕</td><td class="t-right">103.92 〔實〕</td><td class="t-right">~162.84 預估</td><td>YoY +141%</td></tr>
+        <tr><td>奇鋐</td><td>3017</td><td class="t-right">~24</td><td class="t-right">Q1 8.28〔實〕</td><td class="t-right">70.82 預估</td><td>液冷市占 70%</td></tr>
+        <tr><td>勤誠</td><td>8210</td><td class="t-right">~20</td><td class="t-right">H1 12.4〔實〕</td><td class="t-right">看 +30%</td><td>NVIDIA GB 鏈</td></tr>
+        <tr><td>聯亞</td><td>3081</td><td class="t-right">~0.6</td><td class="t-right">4.66 〔實〕</td><td class="t-right">26Q1 3.44〔實〕</td><td>矽光占比快速提升</td></tr>
+        <tr><td>嘉晶</td><td>3016</td><td class="t-right">0.92 〔實〕</td><td class="t-right">0.07 〔實〕</td><td class="t-right">轉強預估</td><td>SiC 中國價格戰</td></tr>
+      </tbody>
+    </table>
+    <div class="disclaimer">
+      <strong>數據完整性聲明：</strong>本表所列「2024 EPS」凡無〔實〕標記者，為使用本人記憶輔助推估，可能有 ±5% 誤差，<strong>請以公開資訊觀測站為準</strong>。「2025/2026 預估」均標示〔法人預估〕或來自單一研究機構，非公司官方財測。
+    </div>
+  </div>
+
+  <!-- ===== Panel 12: 資料來源 ===== -->
+  <div class="panel" id="panel-sources">
+    <div class="section-title">資料來源</div>
+    <div class="section-subtitle">每一段引用文字均對應以下來源；建議交叉閱讀</div>
+
+    <div style="background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px;">
+      <h4 style="color: var(--accent); margin-bottom: 12px; font-size: 14px;">▌產業總體</h4>
+      <ul class="source-list">
+        <li>TechOrange｜<a href="https://techorange.com/2025/12/05/2026-semiconductor/" target="_blank">IDC：2026 半導體十大趨勢</a></li>
+        <li>壹蘋新聞網｜<a href="https://tw.nextapple.com/finance/20251028/49C17895F01E798BEDBCBA212394F9CF" target="_blank">台灣半導體 2026 產值衝破 7 兆</a></li>
+        <li>豐雲學堂｜<a href="https://www.sinotrade.com.tw/richclub/industry/" target="_blank">台灣半導體產業地圖</a></li>
+        <li>數位時代｜<a href="https://www.bnext.com.tw/article/85426/idc-2025-semiconductor-predict" target="_blank">中國急起直追，台灣 2029 年將失晶圓代工寶座？</a></li>
+      </ul>
+      <h4>▌CoWoS / 先進封裝</h4>
+      <ul class="source-list">
+        <li><a href="https://www.digitimes.com/news/a20251210PD218/tsmc-cowos-capacity-nvidia-equipment.html" target="_blank">Digitimes：TSMC CoWoS Nvidia 包下半數</a></li>
+        <li><a href="https://www.digitimes.com/news/a20260410VL204/packaging-capacity-tsmc-nvidia-demand.html" target="_blank">Digitimes：CoWoS 80% CAGR</a></li>
+        <li><a href="https://www.astutegroup.com/news/industrial/advanced-packaging-demand-soars-nvidia-secures-60-of-cowos-capacity/" target="_blank">Astute Group：Nvidia 60% CoWoS</a></li>
+        <li><a href="https://markets.financialcontent.com/wral/article/tokenring-2026-1-26-the-great-unclogging-tsmc-commits-56-billion-capex-to-double-cowos-capacity-for-nvidias-rubin-era" target="_blank">TSMC $56B capex Rubin Era</a></li>
+      </ul>
+      <h4>▌個股財報與法說</h4>
+      <ul class="source-list">
+        <li>家登｜<a href="https://blog.fugle.tw/post/earnings-call-3680-2025-07-04" target="_blank">家登法說會</a> + <a href="https://winvest.tw/Stock/Symbol/Comment/3680" target="_blank">Win 投資</a></li>
+        <li>辛耘｜<a href="https://winvest.tw/Stock/Symbol/Comment/3583" target="_blank">Win 投資 3583</a></li>
+        <li>京鼎｜<a href="https://blog.fugle.tw/post/earnings-call-3413-2025-12-23" target="_blank">京鼎法說 2025/12</a></li>
+        <li>力旺｜<a href="https://statementdog.com/analysis/3529/eps" target="_blank">財報狗 3529</a></li>
+        <li>世芯-KY｜<a href="https://histock.tw/stock/3661/%E6%AF%8F%E8%82%A1%E7%9B%88%E9%A4%98" target="_blank">HiStock 3661</a></li>
+        <li>創意｜<a href="https://www.guc-asic.com/tw" target="_blank">創意官網</a></li>
+        <li>智原｜<a href="https://www.faraday-tech.com/tw/content/index" target="_blank">智原官網</a></li>
+        <li>M31｜<a href="https://winvest.tw/Stock/Symbol/Comment/6643" target="_blank">Win 投資 6643</a></li>
+        <li>信驊｜<a href="https://histock.tw/stock/5274/%E6%AF%8F%E8%82%A1%E7%9B%88%E9%A4%98" target="_blank">HiStock 5274</a></li>
+        <li>奇鋐｜<a href="https://vocus.cc/article/68e1257bfd897800017e1e96" target="_blank">奇鋐液冷模組</a></li>
+        <li>勤誠｜<a href="https://money.udn.com/money/story/5607/9109445" target="_blank">勤誠輝達鏈</a></li>
+        <li>台光電｜<a href="https://news.cnyes.com/news/id/6447232" target="_blank">鉅亨 台光電 18.9% 市占</a></li>
+        <li>景碩｜<a href="https://www.lifetoutiao.news/334406/" target="_blank">ABF + ASIC 新單</a></li>
+        <li>萬潤｜<a href="https://uanalyze.com.tw/articles/722905768" target="_blank">優分析 萬潤 CoWoS</a></li>
+        <li>漢唐｜<a href="https://news.cnyes.com/news/id/6293105" target="_blank">鉅亨 漢唐前三季</a></li>
+        <li>帆宣｜<a href="https://statementdog.com/news/16387" target="_blank">財報狗 帆宣首季</a></li>
+        <li>廣運｜<a href="https://vocus.cc/article/684ee799fd897800017dabd4" target="_blank">廣運深度解析</a></li>
+        <li>中砂｜<a href="https://uanalyze.com.tw/articles/8633910914" target="_blank">優分析 中砂 CMP</a></li>
+        <li>光洋科｜<a href="https://money.udn.com/money/story/11074/9197697" target="_blank">UDN 光洋科 2026</a></li>
+        <li>崇越｜<a href="https://cmnews.com.tw/article/newsyoudeservetoknow-eac39683-227b-11f1-971d-05e29bb81dee" target="_blank">CMoney 崇越 21.81 元</a></li>
+        <li>聯亞｜<a href="https://vocus.cc/article/697f7316fd89780001b57aff" target="_blank">聯亞法說</a></li>
+        <li>嘉晶｜<a href="https://blog.fugle.tw/earnings-call-3016-2025-09-17/" target="_blank">嘉晶法說 2025/09</a></li>
+        <li>台積電｜<a href="https://winvest.tw/Stock/Symbol/Comment/2330" target="_blank">Win 投資 2330</a></li>
+        <li>弘塑｜<a href="https://vocus.cc/article/68a349a9fd897800016cc045" target="_blank">弘塑法說</a></li>
+      </ul>
+      <h4>▌法規 / 年報查詢</h4>
+      <ul class="source-list">
+        <li><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0400022" target="_blank">公開發行公司年報應行記載事項準則（含主要客戶揭露第 10 條）</a></li>
+        <li><a href="https://mops.twse.com.tw/" target="_blank">公開資訊觀測站 MOPS</a></li>
+        <li><a href="https://www.twse.com.tw/zh/about/company/annuals.html" target="_blank">TWSE 年報下載入口</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>免責聲明：</strong>本儀表板為投資研究參考，所有預估數字屬法人/研究機構觀點，非投資建議。實際投資決策請以最新公開資訊與專業財務顧問意見為準。報告編號：SEMI-AI-2026-0508-FULL
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ===== Color & Data =====
+const C = {
+  client: '#c39bff', foundry: '#ff7373', ipasic: '#ffb84d',
+  equip: '#66e0ff', material: '#4dd57a', substrate: '#c39bff',
+  server: '#ffd166', optical: '#ff8edd', facility: '#b0bec5'
+};
+
+const NODES = [
+  { id: 'nvidia', name: 'Nvidia', cat: 'client', size: 80, isClient: true },
+  { id: 'aws', name: 'AWS', cat: 'client', size: 70, isClient: true },
+  { id: 'google', name: 'Google', cat: 'client', size: 65, isClient: true },
+  { id: 'apple', name: 'Apple', cat: 'client', size: 60, isClient: true },
+  { id: 'tesla', name: 'Tesla', cat: 'client', size: 50, isClient: true },
+  { id: 'meta', name: 'Meta', cat: 'client', size: 55, isClient: true },
+  { id: 'msft', name: 'Microsoft', cat: 'client', size: 60, isClient: true },
+  { id: 'broadcom', name: 'Broadcom', cat: 'client', size: 55, isClient: true },
+  { id: 'amd', name: 'AMD', cat: 'client', size: 50, isClient: true },
+  { id: 'amat', name: 'AMAT (應材)', cat: 'client', size: 60, isClient: true },
+  { id: 'asml', name: 'ASML', cat: 'client', size: 55, isClient: true },
+  { id: '2330', name: '台積電 2330', cat: 'foundry', size: 100, eps: 66.25, conc: 60, rev: 38100 },
+  { id: '3529', name: '力旺 3529', cat: 'ipasic', size: 50, eps: 25.6, conc: 50, rev: 38.5 },
+  { id: '6643', name: 'M31 6643', cat: 'ipasic', size: 35, eps: 8.42, conc: 45, rev: 12 },
+  { id: '3035', name: '智原 3035', cat: 'ipasic', size: 30, eps: 2.7, conc: 30, rev: 130 },
+  { id: '3443', name: '創意 3443', cat: 'ipasic', size: 75, eps: 35, conc: 80, rev: 460 },
+  { id: '3661', name: '世芯-KY 3661', cat: 'ipasic', size: 70, eps: 25.4, conc: 90, rev: 380 },
+  { id: '3680', name: '家登 3680', cat: 'equip', size: 45, eps: 9.43, conc: 70, rev: 73.4 },
+  { id: '3583', name: '辛耘 3583', cat: 'equip', size: 50, eps: 11.5, conc: 75, rev: 113.7 },
+  { id: '3413', name: '京鼎 3413', cat: 'equip', size: 65, eps: 21.4, conc: 85, rev: 208.4 },
+  { id: '3131', name: '弘塑 3131', cat: 'equip', size: 70, eps: 45.5, conc: 80, rev: 65.1 },
+  { id: '6187', name: '萬潤 6187', cat: 'equip', size: 55, eps: 15.5, conc: 75, rev: 54 },
+  { id: '1560', name: '中砂 1560', cat: 'material', size: 45, eps: 9.28, conc: 65, rev: 70.2 },
+  { id: '1785', name: '光洋科 1785', cat: 'material', size: 35, eps: 3.14, conc: 50, rev: 394.1 },
+  { id: '5434', name: '崇越 5434', cat: 'material', size: 60, eps: 21.81, conc: 60, rev: 675.8 },
+  { id: '2383', name: '台光電 2383', cat: 'substrate', size: 55, eps: 18, conc: 55, rev: 380 },
+  { id: '3189', name: '景碩 3189', cat: 'substrate', size: 40, eps: 3.51, conc: 65, rev: 220 },
+  { id: '5274', name: '信驊 5274', cat: 'server', size: 90, eps: 103.92, conc: 85, rev: 88 },
+  { id: '3017', name: '奇鋐 3017', cat: 'server', size: 75, eps: 35, conc: 85, rev: 540 },
+  { id: '8210', name: '勤誠 8210', cat: 'server', size: 55, eps: 25, conc: 80, rev: 130 },
+  { id: '3081', name: '聯亞 3081', cat: 'optical', size: 35, eps: 4.66, conc: 55, rev: 22 },
+  { id: '3016', name: '嘉晶 3016', cat: 'optical', size: 22, eps: 0.07, conc: 30, rev: 30 },
+  { id: '2404', name: '漢唐 2404', cat: 'facility', size: 75, eps: 48.08, conc: 75, rev: 470 },
+  { id: '6196', name: '帆宣 6196', cat: 'facility', size: 55, eps: 15.5, conc: 70, rev: 380 },
+  { id: '6125', name: '廣運 6125', cat: 'facility', size: 30, eps: 5, conc: 50, rev: 90 },
+];
+
+const EDGES = [
+  { s: 'nvidia', t: '2330', strength: 5, label: 'Rubin/H/B 系列 60% CoWoS' },
+  { s: 'nvidia', t: '5274', strength: 5, label: 'BMC 全包' },
+  { s: 'nvidia', t: '3017', strength: 5, label: 'GB200 冷板 70%' },
+  { s: 'nvidia', t: '8210', strength: 4, label: 'GB 機殼' },
+  { s: 'nvidia', t: '3189', strength: 3, label: 'Grace/Vera CPU 載板' },
+  { s: 'nvidia', t: '2383', strength: 3, label: 'M8 高速 CCL' },
+  { s: 'aws', t: '3661', strength: 5, label: 'Trainium ASIC 主供應' },
+  { s: 'aws', t: '5274', strength: 4, label: 'BMC' },
+  { s: 'aws', t: '3189', strength: 3, label: 'Trainium 載板' },
+  { s: 'aws', t: '3081', strength: 3, label: '矽光子 InP' },
+  { s: 'google', t: '3443', strength: 5, label: 'TPU ASIC 主供應' },
+  { s: 'google', t: '3189', strength: 5, label: 'TPU 載板' },
+  { s: 'google', t: '5274', strength: 4, label: 'BMC' },
+  { s: 'google', t: '3081', strength: 3, label: '矽光子 InP' },
+  { s: 'apple', t: '2330', strength: 5, label: 'A20 Bionic N2' },
+  { s: 'tesla', t: '3443', strength: 5, label: 'AI5 量產協助' },
+  { s: 'tesla', t: '2330', strength: 4, label: 'AI5 N3/三星' },
+  { s: 'meta', t: '3189', strength: 4, label: 'MTIA 載板' },
+  { s: 'meta', t: '5274', strength: 4, label: 'BMC' },
+  { s: 'msft', t: '5274', strength: 4, label: 'BMC' },
+  { s: 'broadcom', t: '3529', strength: 4, label: 'eNVM IP 授權' },
+  { s: 'broadcom', t: '2330', strength: 4, label: 'ASIC 代工' },
+  { s: 'amd', t: '2330', strength: 5, label: 'MI400 N2/A16' },
+  { s: 'amat', t: '3413', strength: 5, label: '單一客戶 80%+' },
+  { s: 'asml', t: '3680', strength: 4, label: 'High-NA EUV 認證' },
+  { s: '2330', t: '3680', strength: 4, label: 'FOUP/光罩盒' },
+  { s: '2330', t: '3583', strength: 4, label: '濕製程+再生晶圓' },
+  { s: '2330', t: '3131', strength: 5, label: 'CoWoS 濕製程' },
+  { s: '2330', t: '6187', strength: 4, label: 'CoWoS 點膠/AOI' },
+  { s: '2330', t: '1560', strength: 4, label: 'CMP 鑽石碟' },
+  { s: '2330', t: '1785', strength: 3, label: '2nm 釕靶' },
+  { s: '2330', t: '5434', strength: 5, label: '信越材料代理' },
+  { s: '2330', t: '2404', strength: 5, label: '無塵室統包' },
+  { s: '2330', t: '6196', strength: 4, label: '系統整合' },
+  { s: '2330', t: '6125', strength: 3, label: 'OHT/AMR' },
+  { s: '2330', t: '3443', strength: 5, label: '持股 34.84%' },
+  { s: '2330', t: '3529', strength: 3, label: 'IP 整合' },
+  { s: '2330', t: '6643', strength: 3, label: 'IP 合作' },
+  { s: '2330', t: '3035', strength: 3, label: 'NRE/Turnkey' },
+  { s: '2330', t: '2383', strength: 3, label: 'CoWoS CCL' },
+];
+
+// ===== ① Network =====
+function initNetwork() {
+  const chart = echarts.init(document.getElementById('network-chart'));
+  const nodes = NODES.map(n => ({
+    id: n.id, name: n.name,
+    symbolSize: 18 + (n.size || 50) * 0.45,
+    itemStyle: { color: C[n.cat] },
+    label: { show: true, color: '#e8ecf4', fontSize: n.cat === 'foundry' ? 14 : 11, fontWeight: n.cat === 'foundry' ? 700 : 500 },
+    category: n.cat, eps: n.eps, conc: n.conc, rev: n.rev, isClient: !!n.isClient
+  }));
+  const links = EDGES.map(e => ({
+    source: e.s, target: e.t, value: e.label,
+    lineStyle: { width: 0.6 + e.strength * 0.55, color: '#5a6685', opacity: 0.45 + e.strength * 0.08, curveness: 0.18 }
+  }));
+  chart.setOption({
+    backgroundColor: 'transparent',
+    tooltip: {
+      backgroundColor: '#1c2333', borderColor: '#2f3a52', textStyle: { color: '#e8ecf4', fontSize: 12 },
+      formatter: function(p) {
+        if (p.dataType === 'edge') return `<b>${p.data.source}</b> → <b>${p.data.target}</b><br/>${p.data.value}`;
+        const d = p.data;
+        if (d.isClient) return `<b style="color:#c39bff">${d.name}</b><br/>美國客戶`;
+        return `<b>${d.name}</b><br/>2025 EPS：<span style="color:#ffb84d">${d.eps} 元</span><br/>2025 營收：<span style="color:#66e0ff">${d.rev?.toLocaleString()} 億</span><br/>客戶集中度：<span style="color:#ff7373">${d.conc}/100</span>`;
+      }
+    },
+    series: [{
+      type: 'graph', layout: 'force', data: nodes, links: links,
+      roam: true, draggable: true, focusNodeAdjacency: true,
+      force: { repulsion: 350, edgeLength: [80, 220], gravity: 0.08 },
+      emphasis: { focus: 'adjacency', lineStyle: { width: 4, color: '#ffb84d', opacity: 1 }, itemStyle: { borderColor: '#fff', borderWidth: 2 } },
+      lineStyle: { curveness: 0.18 }, edgeSymbol: ['none', 'arrow'], edgeSymbolSize: [0, 8]
+    }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+}
+
+// ===== ② Scatter =====
+function initScatter() {
+  const chart = echarts.init(document.getElementById('scatter-chart'));
+  const data = NODES.filter(n => !n.isClient).map(n => ({
+    name: n.name, value: [n.eps, n.conc, n.rev || 50],
+    itemStyle: { color: C[n.cat] }, cat: n.cat
+  }));
+  chart.setOption({
+    backgroundColor: 'transparent',
+    grid: { left: 60, right: 30, top: 30, bottom: 50 },
+    tooltip: {
+      backgroundColor: '#1c2333', borderColor: '#2f3a52', textStyle: { color: '#e8ecf4' },
+      formatter: p => `<b>${p.data.name}</b><br/>2025 EPS：<span style="color:#ffb84d">${p.data.value[0]} 元</span><br/>客戶集中度：<span style="color:#ff7373">${p.data.value[1]}/100</span><br/>2025 營收：<span style="color:#66e0ff">${Math.round(p.data.value[2])} 億</span>`
+    },
+    xAxis: { type: 'log', logBase: 10, name: '2025 EPS（元，對數刻度）', nameTextStyle: { color: '#7d8aa3' }, axisLabel: { color: '#b8c2d6' }, axisLine: { lineStyle: { color: '#2f3a52' } }, splitLine: { lineStyle: { color: '#1c2333', type: 'dashed' } }, min: 0.05, max: 200 },
+    yAxis: { type: 'value', name: '美方客戶集中度（估算 0-100）', nameTextStyle: { color: '#7d8aa3' }, axisLabel: { color: '#b8c2d6' }, axisLine: { lineStyle: { color: '#2f3a52' } }, splitLine: { lineStyle: { color: '#1c2333', type: 'dashed' } }, min: 20, max: 100 },
+    series: [{
+      type: 'scatter', data: data,
+      symbolSize: v => Math.max(12, Math.min(60, Math.sqrt(v[2]) * 1.5)),
+      label: { show: true, formatter: p => p.data.name.split(' ')[0], color: '#e8ecf4', fontSize: 11, position: 'right' },
+      emphasis: { itemStyle: { borderColor: '#fff', borderWidth: 2, shadowBlur: 12, shadowColor: '#fff' } }
+    }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+}
+
+// ===== ③ Heatmap =====
+function initHeatmap() {
+  const chart = echarts.init(document.getElementById('heatmap-chart'));
+  const themes = ['CoWoS 先進封裝', 'HBM/HBM4', 'ASIC 客製化', 'ABF/載板', '高速 CCL', 'BMC', '液冷散熱', '矽光子/CPO', '第三類半導體', '廠房擴產', '2nm 製程', '美國 Fab21'];
+  const cos = ['台積電 2330', '力旺 3529', 'M31 6643', '智原 3035', '創意 3443', '世芯-KY 3661', '家登 3680', '辛耘 3583', '京鼎 3413', '弘塑 3131', '萬潤 6187', '中砂 1560', '光洋科 1785', '崇越 5434', '台光電 2383', '景碩 3189', '信驊 5274', '奇鋐 3017', '勤誠 8210', '聯亞 3081', '嘉晶 3016', '漢唐 2404', '帆宣 6196', '廣運 6125'];
+  const M = [
+    [3,2,3,2,2,0,0,1,1,3,3,3], [1,0,3,0,0,0,0,0,0,1,2,1], [1,0,2,0,0,0,0,0,0,1,2,0],
+    [2,0,3,1,0,0,0,0,0,1,1,0], [3,1,3,1,1,0,0,0,0,1,2,1], [2,1,3,1,1,0,0,0,0,0,1,1],
+    [3,0,1,0,0,0,0,0,0,2,2,1], [3,0,1,0,0,0,0,0,0,2,3,1], [2,1,1,0,0,0,0,0,0,3,3,1],
+    [3,1,1,0,0,0,0,0,0,2,2,1], [3,0,1,0,0,0,0,2,0,2,1,1], [2,3,1,0,0,0,0,0,0,2,3,1],
+    [1,1,1,0,0,0,0,0,0,2,3,1], [2,2,2,1,0,0,0,0,0,2,3,2], [2,1,2,1,3,1,1,1,0,1,1,0],
+    [2,1,3,3,0,1,0,0,0,1,0,0], [0,0,1,0,0,3,0,0,0,0,0,0], [0,0,1,0,0,0,3,0,0,0,0,0],
+    [0,0,1,0,0,1,2,0,0,0,0,0], [1,0,2,0,0,0,0,3,1,0,0,0], [0,0,0,0,0,0,1,1,3,0,0,0],
+    [1,0,0,0,0,0,0,0,0,3,2,3], [1,0,0,0,0,0,0,0,0,3,2,2], [1,0,0,0,0,0,0,0,0,3,2,2],
+  ];
+  const data = [];
+  for (let i = 0; i < cos.length; i++) for (let j = 0; j < themes.length; j++) data.push([j, i, M[i][j]]);
+  chart.setOption({
+    backgroundColor: 'transparent',
+    tooltip: {
+      backgroundColor: '#1c2333', borderColor: '#2f3a52', textStyle: { color: '#e8ecf4' },
+      formatter: p => { const lv = ['無關', '間接受惠', '直接受惠', '核心業務']; return `<b>${cos[p.value[1]]}</b><br/>主題：${themes[p.value[0]]}<br/>受惠強度：<span style="color:#ffb84d">${lv[p.value[2]]}</span>`; }
+    },
+    grid: { left: 110, right: 50, top: 110, bottom: 30 },
+    xAxis: { type: 'category', data: themes, splitArea: { show: false }, axisLabel: { color: '#b8c2d6', rotate: 50, fontSize: 11 }, axisLine: { lineStyle: { color: '#2f3a52' } }, position: 'top' },
+    yAxis: { type: 'category', data: cos, splitArea: { show: false }, axisLabel: { color: '#b8c2d6', fontSize: 11 }, axisLine: { lineStyle: { color: '#2f3a52' } } },
+    visualMap: {
+      min: 0, max: 3, calculable: false, orient: 'horizontal', left: 'right', top: 10,
+      textStyle: { color: '#b8c2d6' },
+      pieces: [
+        { value: 0, label: '無關', color: '#1c2333' },
+        { value: 1, label: '間接', color: '#3a4566' },
+        { value: 2, label: '直接', color: '#ffb84d' },
+        { value: 3, label: '核心', color: '#ff7373' }
+      ]
+    },
+    series: [{ type: 'heatmap', data: data, label: { show: false }, itemStyle: { borderColor: '#0a0e17', borderWidth: 1 }, emphasis: { itemStyle: { borderColor: '#ffb84d', borderWidth: 2 } } }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+}
+
+// ===== ④ Bar =====
+function initBar() {
+  const chart = echarts.init(document.getElementById('bar-chart'));
+  const sorted = [...NODES.filter(n => !n.isClient)].sort((a, b) => a.eps - b.eps);
+  chart.setOption({
+    backgroundColor: 'transparent',
+    grid: { left: 130, right: 30, top: 30, bottom: 40 },
+    tooltip: {
+      backgroundColor: '#1c2333', borderColor: '#2f3a52', textStyle: { color: '#e8ecf4' },
+      formatter: p => { const n = sorted[p.dataIndex]; return `<b>${n.name}</b><br/>2025 EPS：<span style="color:#ffb84d">${n.eps} 元</span><br/>2025 營收：${(n.rev||0).toLocaleString()} 億`; }
+    },
+    xAxis: { type: 'log', logBase: 10, name: 'EPS（元，對數）', nameTextStyle: { color: '#7d8aa3' }, axisLabel: { color: '#b8c2d6' }, axisLine: { lineStyle: { color: '#2f3a52' } }, splitLine: { lineStyle: { color: '#1c2333' } } },
+    yAxis: { type: 'category', data: sorted.map(n => n.name), axisLabel: { color: '#b8c2d6', fontSize: 11 }, axisLine: { lineStyle: { color: '#2f3a52' } } },
+    series: [{
+      type: 'bar', barWidth: 18,
+      data: sorted.map(n => ({ value: n.eps, itemStyle: { color: C[n.cat] } })),
+      label: { show: true, position: 'right', color: '#e8ecf4', fontSize: 11, formatter: p => p.value + ' 元' }
+    }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+}
+
+// ===== ⑤ Equity =====
+function initEquity() {
+  const chart = echarts.init(document.getElementById('equity-chart'));
+  const data = {
+    name: '台股半導體集團關係',
+    children: [
+      { name: '台積電集團 2330', itemStyle: { color: C.foundry }, children: [{ name: '創意電子 3443\n持股 34.84%', itemStyle: { color: C.ipasic }, value: 75 }] },
+      { name: '鴻海集團 2317', itemStyle: { color: '#5a6685' }, children: [{ name: '京鼎精密 3413\n半導體設備', itemStyle: { color: C.equip }, value: 65 }] },
+      { name: '漢民集團', itemStyle: { color: '#5a6685' }, children: [{ name: '嘉晶 3016\n（SiC/GaN 磊晶）', itemStyle: { color: C.optical }, value: 22 }, { name: '漢磊 3707\n（功率半導體代工）', itemStyle: { color: C.optical }, value: 30 }] },
+      { name: '聯電集團 2303', itemStyle: { color: '#5a6685' }, children: [{ name: '智原 3035\n持股 ~35%', itemStyle: { color: C.ipasic }, value: 30 }] },
+      { name: '台元科技園區', itemStyle: { color: '#5a6685' }, children: [{ name: '力旺 3529', itemStyle: { color: C.ipasic }, value: 50 }, { name: 'M31 6643', itemStyle: { color: C.ipasic }, value: 35 }] }
+    ]
+  };
+  chart.setOption({
+    backgroundColor: 'transparent',
+    tooltip: { backgroundColor: '#1c2333', borderColor: '#2f3a52', textStyle: { color: '#e8ecf4' } },
+    series: [{
+      type: 'tree', data: [data], top: '5%', left: '15%', bottom: '5%', right: '20%',
+      orient: 'LR', symbol: 'circle', symbolSize: 12, initialTreeDepth: 3,
+      label: { position: 'right', verticalAlign: 'middle', align: 'left', color: '#e8ecf4', fontSize: 12, backgroundColor: 'rgba(28,35,51,0.7)', padding: [4, 8], borderRadius: 4 },
+      leaves: { label: { position: 'right', verticalAlign: 'middle', align: 'left' } },
+      lineStyle: { color: '#2f3a52', width: 1.5, curveness: 0.5 },
+      expandAndCollapse: false, animationDuration: 550
+    }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+}
+
+// ===== ⑥ Geomap =====
+const GEO_LOCS = [
+  ['2330', '台積電', 'foundry', 24.7740, 121.0050, '新竹科學園區力行六路8號', '66.25 元', '先進製程+CoWoS 雙重壟斷'],
+  ['3529', '力旺', 'ipasic', 24.8370, 121.0085, '竹北台元一街5號', '25.6 元', 'eNVM IP 全球唯一'],
+  ['6643', 'M31', 'ipasic', 24.8400, 121.0070, '竹北台元二街8號', '8.42 元', '高速介面 IP'],
+  ['3035', '智原', 'ipasic', 24.7800, 121.0030, '新竹科學園區力行三路5號', '2.7 元', '4nm AI ASIC'],
+  ['3443', '創意電子', 'ipasic', 24.7770, 121.0020, '新竹科學園區力行六路10號', '35 元預估', 'Google TPU+Tesla AI5'],
+  ['3661', '世芯-KY', 'ipasic', 25.0820, 121.5750, '台北市內湖區文湖街12號', '25.4 元', 'AWS Trainium 主供應'],
+  ['3680', '家登', 'equip', 24.9700, 121.4400, '新北市土城區中央路四段', '9.43 元', 'EUV/High-NA 光罩盒'],
+  ['3680b', '家登觀音廠', 'equip', 25.0240, 121.1080, '桃園市觀音區', '主力工廠', 'CoWoS FOUP'],
+  ['3583', '辛耘', 'equip', 25.0790, 121.5760, '台北市內湖區瑞光路208號', '11.5 元', 'Wet Bench+再生晶圓'],
+  ['3413', '京鼎', 'equip', 24.6920, 120.9090, '苗栗縣竹南鎮科中路', '21.4 元', 'AMAT 主力代工'],
+  ['3131', '弘塑', 'equip', 24.7600, 120.9300, '新竹市香山區中華路六段', '45.5 元', 'CoWoS 濕製程'],
+  ['6187', '萬潤', 'equip', 22.7780, 120.2680, '高雄市路竹區（南科）', '15.5 元', 'CoWoS 點膠+CPO'],
+  ['1560', '中砂', 'material', 24.9540, 121.3550, '新北市鶯歌區中山路', '9.28 元', 'CMP 鑽石碟+12吋再生晶圓'],
+  ['1785', '光洋科', 'material', 23.0500, 120.1860, '台南市安南區工業三路', '3.14 元', '2nm 釕靶+HDD 靶材'],
+  ['5434', '崇越', 'material', 25.0810, 121.5760, '台北市內湖區堤頂大道', '21.81 元', '日本信越獨家代理'],
+  ['2383', '台光電', 'substrate', 25.0260, 121.1080, '桃園市觀音區大同一路', '18 元預估', '高速 CCL 全球第一'],
+  ['3189', '景碩', 'substrate', 25.0040, 121.0270, '桃園市新屋區中華路', '3.51 元', 'ABF 第三供應商'],
+  ['5274', '信驊', 'server', 24.7950, 120.9930, '新竹市東區公道五路三段', '103.92 元', 'BMC 全球市占 70-80%'],
+  ['3017', '奇鋐', 'server', 25.0510, 121.4500, '新北市新莊區', '35 元預估', '液冷 GB200 市占 70%'],
+  ['8210', '勤誠', 'server', 24.9970, 121.4830, '新北市中和區建一路', '25 元預估', 'NVIDIA GB 機殼鏈'],
+  ['3081', '聯亞', 'optical', 23.1100, 120.2900, '台南市善化區（南科）', '4.66 元', '台灣唯一 InP 磊晶'],
+  ['3016', '嘉晶', 'optical', 24.7820, 121.0040, '新竹科學園區篤行一路', '0.07 元', 'SiC/GaN 磊晶'],
+  ['2404', '漢唐', 'facility', 25.0030, 121.4940, '新北市中和區橋和路', '48.08 元', '台積電無塵室統包'],
+  ['6196', '帆宣', 'facility', 25.0560, 121.6160, '台北市南港區園區街', '15.5 元', '系統整合 1080 億'],
+  ['6125', '廣運', 'facility', 25.0570, 121.6170, '台北市南港區南港路', '5 元預估', 'OHT/AMR 自動化'],
+];
+const OVERSEAS = [
+  { lat: 33.679, lng: -112.139, name: 'TSMC Phoenix Fab21', label: '亞利桑那（P1/P2/P3）', detail: '美國本土 N4/N3/N2' },
+  { lat: 32.835, lng: 130.642, name: 'TSMC JASM 熊本廠', label: '日本熊本（Sony 合資）', detail: '車用+影像感測' },
+  { lat: 51.050, lng: 13.740, name: 'TSMC ESMC 德勒斯登', label: '德國德勒斯登', detail: '車用功率半導體' },
+];
+const CLUSTERS = [
+  { name: '新竹科學園區+台元', lat: 24.795, lng: 121.005, radius: 9000, color: '#ffb84d', members: 'TSMC, 力旺, M31, 智原, 創意, 嘉晶, 信驊' },
+  { name: '北北基都會區', lat: 25.040, lng: 121.530, radius: 18000, color: '#66e0ff', members: '世芯, 辛耘, 崇越, 漢唐, 帆宣, 廣運, 家登, 勤誠, 奇鋐, 中砂' },
+  { name: '桃園產業帶', lat: 25.000, lng: 121.080, radius: 13000, color: '#c39bff', members: '台光電, 景碩, 京鼎(竹南), 家登觀音廠' },
+  { name: '南科+大台南', lat: 23.060, lng: 120.230, radius: 22000, color: '#ff8edd', members: '萬潤, 聯亞, 光洋科, TSMC Fab14/18' },
+];
+
+let geomapInstance = null;
+function initGeomap() {
+  if (geomapInstance) { geomapInstance.invalidateSize(); return; }
+  const map = L.map('geomap', { center: [24.0, 121.0], zoom: 7 });
+  geomapInstance = map;
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO ｜ Roger 投資團隊',
+    subdomains: 'abcd', maxZoom: 19
+  }).addTo(map);
+
+  CLUSTERS.forEach(c => {
+    L.circle([c.lat, c.lng], { radius: c.radius, color: c.color, fillColor: c.color, fillOpacity: 0.08, weight: 1.5, dashArray: '6,6' })
+      .addTo(map)
+      .bindTooltip(`<b style="color:${c.color}">${c.name}</b><br/><span style="font-size:10px">${c.members}</span>`, { permanent: false, direction: 'top', className: 'cluster-label' });
+    L.marker([c.lat + (c.radius/100000), c.lng], {
+      icon: L.divIcon({ className: 'cluster-label', html: c.name, iconSize: null, iconAnchor: [60, 14] })
+    }).addTo(map);
+  });
+
+  GEO_LOCS.forEach(loc => {
+    const [code, name, cat, lat, lng, addr, eps, angle] = loc;
+    const color = C[cat];
+    const isFactory = code.endsWith('b');
+    const w = isFactory ? 13 : 17;
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="width:${w}px;height:${w}px;border-radius:50%;background:${color};border:2px solid #fff;box-shadow:0 0 10px ${color}aa,0 2px 4px rgba(0,0,0,.6);"></div>`,
+      iconSize: [w, w], iconAnchor: [w/2, w/2]
+    });
+    const cn = ({foundry:'晶圓代工',ipasic:'IP/ASIC',equip:'半導體設備',material:'材料/通路',substrate:'CCL/載板',server:'AI伺服器',optical:'矽光子/三半',facility:'廠務工程'})[cat];
+    L.marker([lat, lng], { icon: icon })
+      .bindPopup(`<div class="popup-title">${name}<span class="pt-code">${code.replace('b','')}</span></div><div class="popup-row"><span class="pl">類別</span><span class="pv">${cn}</span></div><div class="popup-row"><span class="pl">地點</span><span class="pv">${addr}</span></div><div class="popup-row"><span class="pl">2025 EPS</span><span class="pv" style="color:#ffb84d">${eps}</span></div><div class="popup-row" style="margin-top:6px;padding-top:6px;border-top:1px dashed #2f3a52"><span class="pv" style="color:#66e0ff">AI 角度：${angle}</span></div>`, { maxWidth: 280 })
+      .addTo(map);
+  });
+
+  OVERSEAS.forEach(o => {
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="width:14px;height:14px;border-radius:3px;background:#c39bff;border:2px solid #fff;opacity:0.9;box-shadow:0 0 12px #c39bffaa;"></div>`,
+      iconSize: [14, 14], iconAnchor: [7, 7]
+    });
+    L.marker([o.lat, o.lng], { icon: icon })
+      .bindPopup(`<div class="popup-title">${o.name}</div><div class="popup-row"><span class="pl">位置</span><span class="pv">${o.label}</span></div><div class="popup-row"><span class="pl">用途</span><span class="pv">${o.detail}</span></div>`, { maxWidth: 260 })
+      .addTo(map);
+  });
+
+  map.fitBounds([[21.8, 119.5], [25.4, 122.1]], { padding: [30, 30] });
+}
+
+// ===== Tabs =====
+const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.panel');
+const initialized = {};
+
+function activateTab(name) {
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  if (!initialized[name]) {
+    if (name === 'network') initNetwork();
+    else if (name === 'scatter') initScatter();
+    else if (name === 'heatmap') initHeatmap();
+    else if (name === 'bar') initBar();
+    else if (name === 'equity') initEquity();
+    else if (name === 'geomap') initGeomap();
+    initialized[name] = true;
+  } else if (name === 'geomap' && geomapInstance) {
+    setTimeout(() => geomapInstance.invalidateSize(), 50);
+  }
+}
+tabs.forEach(t => t.addEventListener('click', () => activateTab(t.dataset.tab)));
+activateTab('summary');
+</script>
+
+</body>
+</html>
